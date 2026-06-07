@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pastel Habit Tracker</title>
+
+<style>
+:root{
+    --bg:#f8f7ff;
+    --card:#ffffff;
+    --text:#4b5563;
+    --border:#e5e7eb;
+    --lavender:#d8c4ff;
+    --mint:#c8f7dc;
+    --peach:#ffd9c8;
+    --sky:#cfe8ff;
+    --progress:#b8e0d2;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(135deg,#f8f7ff,#fff6f2);
+    color:var(--text);
+    padding:30px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.card{
+    background:var(--card);
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,.08);
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:180px repeat(7,1fr);
+    gap:10px;
+    align-items:center;
+}
+
+.day-header{
+    text-align:center;
+    font-weight:bold;
+    padding:10px;
+    border-radius:12px;
+    background:#eef2ff;
+}
+
+.habit-name{
+    padding:12px;
+    border-radius:12px;
+    font-weight:bold;
+}
+
+.h1{background:var(--mint);}
+.h2{background:var(--peach);}
+.h3{background:var(--sky);}
+.h4{background:var(--lavender);}
+
+.cell{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+input[type="checkbox"]{
+    width:22px;
+    height:22px;
+    cursor:pointer;
+    accent-color:#7cc9b7;
+}
+
+.progress-section{
+    margin-top:30px;
+}
+
+.progress-card{
+    margin-bottom:16px;
+}
+
+.progress-label{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:6px;
+    font-size:14px;
+}
+
+.progress-bar{
+    width:100%;
+    height:14px;
+    background:#edf2f7;
+    border-radius:999px;
+    overflow:hidden;
+}
+
+.progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#b8e0d2,#d8c4ff);
+    transition:.3s ease;
+}
+
+@media(max-width:768px){
+    .grid{
+        grid-template-columns:120px repeat(7,1fr);
+        gap:6px;
+        font-size:12px;
+    }
+
+    .habit-name{
+        padding:8px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌸 Weekly Habit Tracker</h1>
+
+    <div class="card">
+        <div id="habitGrid" class="grid"></div>
+
+        <div id="progressSection" class="progress-section"></div>
+    </div>
+</div>
+
+<script>
+const habits = [
+    "Drink Water",
+    "Exercise",
+    "Read 20 Min",
+    "Meditate"
+];
+
+const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const STORAGE_KEY = "weeklyHabitTracker";
+
+const grid = document.getElementById("habitGrid");
+const progressSection = document.getElementById("progressSection");
+
+let trackerData =
+    JSON.parse(localStorage.getItem(STORAGE_KEY)) ||
+    habits.map(() => Array(7).fill(false));
+
+function saveData(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(trackerData));
+}
+
+function updateProgress(){
+    progressSection.innerHTML = "";
+
+    habits.forEach((habit, habitIndex) => {
+        const completed = trackerData[habitIndex].filter(Boolean).length;
+        const percent = Math.round((completed / 7) * 100);
+
+        const card = document.createElement("div");
+        card.className = "progress-card";
+
+        card.innerHTML = `
+            <div class="progress-label">
+                <span>${habit}</span>
+                <span>${percent}%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width:${percent}%"></div>
+            </div>
+        `;
+
+        progressSection.appendChild(card);
+    });
+}
+
+function renderTracker(){
+    grid.innerHTML = "";
+
+    const blank = document.createElement("div");
+    grid.appendChild(blank);
+
+    days.forEach(day => {
+        const header = document.createElement("div");
+        header.className = "day-header";
+        header.textContent = day;
+        grid.appendChild(header);
+    });
+
+    habits.forEach((habit, habitIndex) => {
+
+        const label = document.createElement("div");
+        label.className = `habit-name h${habitIndex + 1}`;
+        label.textContent = habit;
+        grid.appendChild(label);
+
+        days.forEach((day, dayIndex) => {
+
+            const cell = document.createElement("div");
+            cell.className = "cell";
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = trackerData[habitIndex][dayIndex];
+
+            checkbox.addEventListener("change", () => {
+                trackerData[habitIndex][dayIndex] = checkbox.checked;
+                saveData();
+                updateProgress();
+            });
+
+            cell.appendChild(checkbox);
+            grid.appendChild(cell);
+        });
+    });
+
+    updateProgress();
+}
+
+renderTracker();
+</script>
+
+</body>
+</html>
